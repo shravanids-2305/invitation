@@ -1,0 +1,119 @@
+/* ===== Motion: intro envelope, ambient FX, hero camera, ceremony motion recipes ===== */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fx-paused *{animation-play-state:paused!important}
+
+/* Page cover until the intro overlay is built (prevents a flash of the site) */
+html.intro-active:not(.intro-ready)::before{content:"";position:fixed;inset:0;background:var(--ivory);z-index:998}
+html.intro-active,html.intro-active body{overflow:hidden}
+
+/* ---- Petals & sparks ---- */
+.fx-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.petal{position:absolute;top:-30px;border-radius:70% 0 70% 0;will-change:transform;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(calc(var(--dx)*.4),calc(var(--fall)*.5),0) rotate(calc(var(--rot)*.5))}100%{transform:translate3d(var(--dx),var(--fall),0) rotate(var(--rot))}}
+.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--soft-gold);box-shadow:0 0 8px 1px rgba(228,201,143,.7);opacity:0;animation:twinkle ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:translateY(0)}50%{opacity:.8;transform:translateY(-14px)}}
+
+/* ---- Intro ---- */
+.intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;color:var(--espresso);
+  background:radial-gradient(90% 80% at 50% 45%,var(--cream),var(--ivory) 60%,#EFE3CB);animation:introIn 1.2s var(--ease-out) both;transition:opacity 1.3s var(--ease-io),visibility 1.3s}
+.intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes introIn{from{opacity:0}to{opacity:1}}
+.intro__fx{position:absolute;inset:0;pointer-events:none}
+.intro__flora{position:absolute;width:clamp(150px,28vw,320px);height:clamp(150px,28vw,320px);color:var(--muted-rose);opacity:0;animation:floraIn 1.8s var(--ease-out) .5s forwards}
+.f-tl{top:-10px;left:-10px}.f-tr{top:-10px;right:-10px;transform:scaleX(-1)}.f-bl{bottom:-10px;left:-10px;transform:scaleY(-1)}.f-br{bottom:-10px;right:-10px;transform:scale(-1)}
+@keyframes floraIn{to{opacity:.75}}
+.intro.is-leaving .intro__flora{transition:transform 1.3s var(--ease-io);transform:scale(1.35)}
+.intro__bar{position:absolute;top:max(.8rem,env(safe-area-inset-top));left:1rem;right:1rem;display:flex;justify-content:space-between;z-index:5}
+.intro__bar [data-skip]{margin-left:auto}
+.intro__btn{background:rgba(255,249,242,.7);border:1px solid rgba(199,166,106,.7);color:var(--espresso);font:inherit;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;padding:.6rem 1.1rem;min-height:44px;cursor:pointer;transition:.3s}
+.intro__btn:hover{background:var(--champagne);color:var(--cream)}
+.intro__btn[hidden]{display:none}
+.intro__stage{position:relative;z-index:2;text-align:center;perspective:1400px;padding:0 1rem}
+.env{position:relative;width:min(86vw,500px);aspect-ratio:3/2;margin:0 auto;transform-style:preserve-3d;transform:rotateX(10deg);animation:envRise 1.8s var(--ease-out) .3s both}
+@keyframes envRise{from{opacity:0;transform:translateY(90px) rotateX(10deg) scale(.94)}to{opacity:1;transform:rotateX(10deg)}}
+.env__shadow{position:absolute;left:6%;right:6%;bottom:-26px;height:34px;background:radial-gradient(ellipse,rgba(73,60,54,.35),transparent 70%);filter:blur(6px)}
+.env__back{position:absolute;inset:0;background:#EADCC0;border:1px solid var(--champagne);box-shadow:0 30px 60px -25px rgba(73,60,54,.45)}
+.env__l,.env__r,.env__b{position:absolute;inset:0;z-index:3;pointer-events:none}
+.env__l{background:linear-gradient(100deg,#F6EDDC,#EFE2C8);clip-path:polygon(0 0,52% 52%,0 100%)}
+.env__r{background:linear-gradient(260deg,#F6EDDC,#EFE2C8);clip-path:polygon(100% 0,48% 52%,100% 100%)}
+.env__b{background:linear-gradient(180deg,#F8F1E2,#F1E5CD);clip-path:polygon(0 100%,50% 46%,100% 100%)}
+.env__flap{position:absolute;left:0;right:0;top:0;height:56%;z-index:4;transform-origin:50% 0;transform-style:preserve-3d;transition:transform 1.2s var(--ease-io),z-index 0s .55s}
+.flap__f,.flap__k{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap__f{background:linear-gradient(180deg,#FBF5E8,#F1E5CD)}
+.flap__k{background:linear-gradient(0deg,#E6D6B5,#EFE2C8);transform:rotateX(180deg)}
+.env.is-open .env__flap{transform:rotateX(180deg);z-index:1}
+.env__card{position:absolute;left:6%;right:6%;top:7%;height:86%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;text-align:center;padding:1rem;
+  background:var(--cream);border:1px solid var(--champagne);outline:5px solid var(--cream);outline-offset:-9px;box-shadow:0 6px 24px rgba(73,60,54,.18);
+  transition:transform 1.5s var(--ease-out) .55s,z-index 0s 1s;opacity:0}
+.env.is-open .env__card{opacity:1;transform:translateY(-58%)}
+.env.is-reveal .env__card{z-index:6;transform:translateY(-14%) translateZ(60px) scale(1.2);transition:transform 1.6s var(--ease-out),z-index 0s}
+.env__card>*{opacity:0;transform:translateY(8px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.env.is-reveal .env__card>*{opacity:1;transform:none}
+.env.is-reveal .env__card>:nth-child(2){transition-delay:.35s}.env.is-reveal .env__card>:nth-child(3){transition-delay:.6s}.env.is-reveal .env__card>:nth-child(4){transition-delay:.8s}.env.is-reveal .env__card>:nth-child(5){transition-delay:1s}
+.c-eyebrow{font-size:clamp(.5rem,1.7vw,.62rem);letter-spacing:.3em;text-transform:uppercase;color:var(--champagne);margin:0}
+.c-names{font-family:var(--font-heading);font-size:clamp(1.5rem,6.2vw,2.7rem);line-height:1.05;margin:.2rem 0;color:var(--deep-wine)}
+.c-names i{font-family:var(--font-script);font-style:normal;color:var(--champagne);padding:0 .2em}
+.c-div{width:120px;height:14px;color:var(--champagne);margin:0}
+.c-date{font-size:clamp(.62rem,2vw,.78rem);letter-spacing:.2em;text-transform:uppercase;margin:0}
+.c-city{font-size:clamp(.55rem,1.8vw,.7rem);letter-spacing:.14em;opacity:.7;margin:0}
+.seal{position:absolute;left:50%;top:56%;z-index:5;width:clamp(62px,15vw,86px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;transform:translate(-50%,-50%);
+  display:grid;place-items:center;color:var(--soft-gold);font-family:var(--font-heading);font-size:clamp(.95rem,3vw,1.25rem);letter-spacing:.04em;
+  background:radial-gradient(circle at 35% 30%,#9A5560,var(--deep-wine) 55%,#4B2229);box-shadow:0 6px 14px rgba(73,34,41,.5),inset 0 0 0 4px rgba(228,201,143,.35),inset 0 0 12px rgba(0,0,0,.35);
+  transition:transform .8s var(--ease-out),opacity .8s var(--ease-out),filter .8s;animation:sealIn 1s var(--ease-out) 1.9s both}
+@keyframes sealIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%)}}
+.seal::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--soft-gold);opacity:0;animation:sealGlow 3.2s ease-out 2.6s infinite}
+@keyframes sealGlow{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.7)}}
+.seal:focus-visible{outline:2px solid var(--champagne);outline-offset:6px}
+.env.is-cracking .seal{transform:translate(-50%,-50%) scale(1.25) rotate(10deg);filter:brightness(1.3)}
+.env.is-open .seal{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(18deg);pointer-events:none}
+.intro__caption{margin:2.4rem 0 .3rem;font-family:var(--font-heading);font-style:italic;font-size:clamp(1.3rem,4.5vw,1.9rem);color:var(--deep-wine);opacity:0;animation:fadeUp 1.2s var(--ease-out) 2.2s forwards;transition:opacity .6s}
+.intro__caption.is-off{opacity:0!important}
+.intro__hint{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--champagne);opacity:0;transition:opacity 1s;margin:0}
+.intro__hint.is-on{opacity:1}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---- Hero camera & depth ---- */
+.hero__layers{animation:heroZoom 30s ease-out both;transform-origin:50% 60%}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+.hero__layers img[data-layer="couple"]{animation:breathe 14s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes breathe{from{scale:1}to{scale:1.025}}
+.hero__fx,.closing__fx{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.hero__fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(0deg,var(--ivory),transparent);z-index:1;pointer-events:none}
+.hero__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s}
+.hero__video.is-ready{opacity:1}
+.closing__layers img[data-layer="couple"]{animation:breathe 16s ease-in-out infinite alternate}
+
+/* ---- Ceremony scene: pose crossfade + slow camera ---- */
+.slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 40%);transform-origin:var(--origin,50% 40%);opacity:0;transition:opacity 1.5s var(--ease-io)}
+.slide.is-active{opacity:1;animation:kb0 10s ease-out both}
+.slide.k1.is-active{animation-name:kb1}.slide.k2.is-active{animation-name:kb2}
+@keyframes kb0{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
+@keyframes kb1{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1)}}
+@keyframes kb2{from{transform:scale(1.02) translateY(1.5%)}to{transform:scale(1.09) translateY(-1%)}}
+.scene__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Ceremony motion recipes */
+.fx-glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 40%,rgba(255,244,214,.45),transparent 70%);animation:glow 7s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.4}to{opacity:.95}}
+.henna{position:absolute;left:4%;bottom:0;height:88%;width:auto;color:var(--accent);opacity:.7}
+.henna *{stroke-dasharray:1;stroke-dashoffset:1}
+.in-view .henna *{animation:draw 3.4s var(--ease-io) forwards}
+.in-view .henna *:nth-child(2){animation-delay:.9s}.in-view .henna *:nth-child(3){animation-delay:1.4s}.in-view .henna *:nth-child(4){animation-delay:1.9s}.in-view .henna *:nth-child(5){animation-delay:2.3s}.in-view .henna *:nth-child(6){animation-delay:2.6s}.in-view .henna *:nth-child(7){animation-delay:2.2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.beam{position:absolute;top:-12%;left:var(--x);width:26%;height:125%;transform-origin:50% 0;background:linear-gradient(180deg,var(--c),transparent 78%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);mix-blend-mode:screen;opacity:.8;animation:beam 7s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes beam{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.fire-glow{position:absolute;inset:auto 0 0;height:62%;background:radial-gradient(ellipse at 50% 100%,rgba(240,180,84,.55),transparent 66%);animation:flick 2.6s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.6}35%{opacity:.95}60%{opacity:.7}100%{opacity:1}}
+.fire{position:absolute;left:50%;bottom:7%;width:13%;aspect-ratio:1/1.5;transform:translateX(-50%)}
+.fire::before,.fire::after{content:"";position:absolute;left:50%;bottom:0;transform-origin:50% 100%;border-radius:50% 50% 50% 50%/70% 70% 30% 30%}
+.fire::before{width:100%;height:100%;margin-left:-50%;background:radial-gradient(ellipse at 50% 80%,#FFE08A,#F0A030 45%,rgba(224,90,40,.0) 75%);animation:flame 1.1s ease-in-out infinite alternate;filter:blur(3px)}
+.fire::after{width:55%;height:70%;margin-left:-27%;background:radial-gradient(ellipse at 50% 80%,#FFF6D2,#FFD36B 55%,transparent 80%);animation:flame .8s ease-in-out infinite alternate-reverse}
+@keyframes flame{from{transform:scale(.92,.9) skewX(-3deg)}to{transform:scale(1.06,1.12) skewX(3deg)}}
+.ember{position:absolute;bottom:14%;width:3px;height:3px;border-radius:50%;background:#FFC857;box-shadow:0 0 6px #FFC857;opacity:0;animation:ember linear infinite}
+@keyframes ember{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(24px,-190px)}}
+.curtain{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#8E5A52,#C7A66A 45%,#8E5A52);transition:transform 2.6s var(--ease-io) .3s;z-index:2}
+.curtain.l{left:0;transform-origin:0 50%}.curtain.r{right:0;transform-origin:100% 50%}
+.in-view .curtain{transform:scaleX(0)}
+.sweep{position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,244,214,.5),transparent);transform:skewX(-14deg)}
+.in-view .sweep{animation:sweep 2.8s var(--ease-io) 1.4s 1 forwards}
+@keyframes sweep{to{left:120%}}
